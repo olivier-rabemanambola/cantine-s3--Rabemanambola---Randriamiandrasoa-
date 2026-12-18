@@ -3,8 +3,9 @@ namespace App;
 
 use PDO;
 
-class ReservationModele {
-    public static function verificationR1(PDO $pdo, string $client, string $couverts, string $menu): ?string
+class ReservationModele
+{
+    public static function verifierR1(PDO $pdo, string $client, string $couverts, string $menu): ?string
     {
         $longueur = mb_strlen(trim($client));
         if ($longueur < 1 || $longueur > 40) {
@@ -21,6 +22,63 @@ class ReservationModele {
         $stmt->execute([$menu]);
         if ((int) $stmt->fetchColumn() === 0) {
             return 'R1 : ce menu n\'existe pas.';
+        }
+
+        return null;
+    }
+
+    // Vrai si le texte est une vraie date au format AAAA-MM-JJ
+    private static function dateValide(string $texte): bool
+    {
+        $d = DateTime::createFromFormat('!Y-m-d', $texte);
+        return $d !== false && $d->format('Y-m-d') === $texte;
+    }
+
+    // Vrai si la date de fin n'est pas avant la date de début
+    private static function finApresDebut(string $debut, string $fin): bool
+    {
+        return new DateTime($fin) >= new DateTime($debut);
+    }
+
+    // Nombre de jours, premier et dernier jour compris
+    private static function dureeEnJours(string $debut, string $fin): int
+    {
+        $ecart = (int) (new DateTime($debut))->diff(new DateTime($fin))->format('%a');
+        return $ecart + 1;
+    }
+
+    // R2 : retourne null si tout est correct, sinon le message d'erreur
+    public static function verifierR2(string $debut, string $fin): ?string
+    {
+        $debut = trim($debut);
+        $fin = trim($fin);
+
+        if (!self::dateValide($debut) || !self::dateValide($fin)) {
+            return 'R2 : les dates doivent être au format AAAA-MM-JJ et exister.';
+        }
+
+        if (!self::finApresDebut($debut, $fin)) {
+            return 'R2 : la date de fin ne peut pas être avant la date de début.';
+        }
+
+        if (self::dureeEnJours($debut, $fin) > 5) {
+            return 'R2 : la durée est de 5 jours au maximum.';
+        }
+
+        return null;
+    }
+
+    // R3 : le premier jour doit tomber au moins 2 jours après la date du jour
+    public static function verifierR3(string $dateJour, string $dateDebut): ?string
+    {
+        $jour = new DateTime(trim($dateJour));
+        $debut = new DateTime(trim($dateDebut));
+
+        // Écart en jours (négatif si le début est avant la date du jour)
+        $ecart = (int) $jour->diff($debut)->format('%r%a');
+
+        if ($ecart < 2) {
+            return 'R3 : la réservation doit commencer au moins 2 jours après la date du jour.';
         }
 
         return null;
