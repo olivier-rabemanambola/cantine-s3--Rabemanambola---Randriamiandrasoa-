@@ -88,8 +88,8 @@ Cherchez une méthode avec `intdiv` ou avec `%` (le reste de la division), puis 
 
 ### Niveau 1
 
-1. 
-2. 
+1. Il faut que le cote code soit independant du cote serveur. Si le navigateur utilise renvoie des mauvais types par exemple, le cote code ne pourra pas fonctionner
+2. dans la fonction couvertsReservesLe, on ccompte les disponibilites a partir des reservations confirmes uniquemnt. les reservations annulees ne sont donc pas pris en compte dans le calcul des disponibilites
 3. 
 
 ### Niveau 2
