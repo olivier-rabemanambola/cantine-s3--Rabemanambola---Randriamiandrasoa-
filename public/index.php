@@ -68,8 +68,7 @@ Flight::route('POST /annuler/@id', function ($id) {
     $donnees = Flight::request()->data->getData();
     $dateJour = trim($donnees['date_jour'] ?? '');
 
-    $message = 'Annulation à faire pour la réservation n° ' . (int) $id;
-    $type = 'succes';
+    [$message, $type] = ReservationModele::annuler($pdo, (int) $id, $dateJour);
 
     Flight::render('accueil', [
         'reservations' => $pdo->query('SELECT * FROM reservations ORDER BY date_debut, id')->fetchAll(),

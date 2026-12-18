@@ -94,6 +94,6 @@ Cherchez une méthode avec `intdiv` ou avec `%` (le reste de la division), puis 
 
 ### Niveau 2
 
-1. 
-2. 
-3. 
+1. C'est ce que Mme  Hanta ne veut pas de petites monnaies
+2. is on supprime,on perdrait des infos sur le remboursement et sur le montant d origine
+3. comme ca on peut lancer le test avec le our qu on veut

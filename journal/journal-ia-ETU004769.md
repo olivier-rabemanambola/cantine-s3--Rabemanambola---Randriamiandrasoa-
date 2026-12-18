@@ -10,7 +10,7 @@ Une ligne par demande.
 
 | N° | Date | Outil | Demande (résumé) | Réponse : gardée, modifiée ou rejetée (pourquoi) | Vérification faite | Hash du commit |
 |---|---|---|---|---|---|---|
-| 1 |18-12-26 | | | | | |
+| 1 |18-12-26 |claude |calcul d ecart de jours |gardee | N2-01 a N2-09 |69ef864 |
 | 2 |18-12-26 | | | | | |
 
 ## Bilan personnel

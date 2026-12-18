@@ -144,4 +144,42 @@ class ReservationModele
 
         return intdiv($montant + 99, 100) * 100;    
     }
+
+    public static function annuler(PDO $pdo, int $id, string $dateJour): array
+    {
+        $stmt = $pdo->prepare('SELECT * FROM reservations WHERE id = ?');
+        $stmt->execute([$id]);
+        $reservation = $stmt->fetch();
+
+        if ($reservation === false) {
+            return ["R8 : la réservation n° $id n'existe pas.", 'erreur'];
+        }
+
+        if ($reservation['statut'] === 'annulee') {
+            return ["R8 : la réservation n° $id est déjà annulée.", 'erreur'];
+        }
+
+        $ecart = (int) (new DateTime($dateJour))->diff(new DateTime($reservation['date_debut']))->format('%r%a');
+
+        if ($ecart < 0) {
+            return ["R8 : la réservation n° $id a déjà commencé, elle ne peut plus être annulée.", 'erreur'];
+        }
+
+        if ($ecart >= 7) {
+            $pourcentage = 100;
+        } elseif ($ecart >= 3) {
+            $pourcentage = 50;
+        } else {
+            $pourcentage = 0;
+        }
+
+        $remboursement = intdiv((int) $reservation['montant'] * $pourcentage, 100);
+
+        $maj = $pdo->prepare(
+            "UPDATE reservations SET statut = 'annulee', date_annulation = ?, remboursement = ? WHERE id = ?"
+        );
+        $maj->execute([$dateJour, $remboursement, $id]);
+
+        return ["Réservation n° $id annulée : remboursement de " . number_format($remboursement, 0, '', ' ') . " Ar ($pourcentage %).", 'succes'];
+    }
 }
