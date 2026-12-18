@@ -15,7 +15,7 @@ Une ligne par demande.
 |---|---|---|---|---|---|---|
 | 1 |14h00 |claude |faire la fonction de verification de R1 | gardee| |6a5196a|
 | 2 |1416 |claude |faire les fonctions de verification de R2 et de R3 | gardee| | 4e968b7|
-| 3 |1416 |claude |faire la fonction de verification de R4| gardee| | 4e968b7|
+| 3 |1416 |claude |faire la fonction de verification de R4| gardee| | 7081955|
 
 
 ## Bilan personnel

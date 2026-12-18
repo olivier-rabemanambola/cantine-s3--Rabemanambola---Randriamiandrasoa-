@@ -1,7 +1,8 @@
-<?
+<?php
 namespace App;
 
 use PDO;
+use DateTime;
 
 class ReservationModele
 {
@@ -116,5 +117,14 @@ class ReservationModele
         }
 
         return null;
+    }
+
+    public static function inserer(PDO $pdo, string $client, string $menu, int $couverts, string $debut, string $fin, string $dateJour): void
+    {
+        $stmt = $pdo->prepare(
+            "INSERT INTO reservations (client, menu, couverts, date_debut, date_fin, montant, statut, date_reservation)
+         VALUES (?, ?, ?, ?, ?, 0, 'confirmee', ?)"
+        );
+        $stmt->execute([$client, $menu, $couverts, $debut, $fin, $dateJour]);
     }
 }
