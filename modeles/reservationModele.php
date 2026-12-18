@@ -83,4 +83,38 @@ class ReservationModele
 
         return null;
     }
+
+    // Total des couverts déjà réservés (réservations confirmées) un jour donné
+    private static function couvertsReservesLe(PDO $pdo, string $jour): int
+    {
+        $stmt = $pdo->prepare(
+            "SELECT COALESCE(SUM(couverts), 0)
+         FROM reservations
+         WHERE statut = 'confirmee'
+           AND date_debut <= ?
+           AND date_fin >= ?"
+        );
+        $stmt->execute([$jour, $jour]);
+
+        return (int) $stmt->fetchColumn();
+    }
+
+    // R4 : pour chaque jour de la période, déjà réservés + demandés <= 120
+    public static function verifierR4(PDO $pdo, string $couverts, string $dateDebut, string $dateFin): ?string
+    {
+        $jour = new DateTime(trim($dateDebut));
+        $fin = new DateTime(trim($dateFin));
+
+        while ($jour <= $fin) {
+            $texte = $jour->format('Y-m-d');
+
+            if (self::couvertsReservesLe($pdo, $texte) + (int) $couverts > 120) {
+                return "R4 : plus assez de places le $texte (maximum 120 couverts par jour).";
+            }
+
+            $jour->modify('+1 day');
+        }
+
+        return null;
+    }
 }
