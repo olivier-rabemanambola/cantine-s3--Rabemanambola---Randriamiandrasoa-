@@ -40,8 +40,13 @@ Flight::route('POST /reserver', function () {
         ?? ReservationModele::verifierR4($pdo, $couverts, $debut, $fin);
 
     if ($erreur === null) {
-        ReservationModele::inserer($pdo, $client, $menu, (int) $couverts, $debut, $fin, $dateJour);
-        $message = 'Réservation enregistrée.';
+        $stmt = $pdo->prepare('SELECT prix FROM menus WHERE code = ?');
+        $stmt->execute([$menu]);
+        $prixCouvert = (int) $stmt->fetchColumn();
+
+        $montant = ReservationModele::calculerMontant($prixCouvert, (int) $couverts, $debut, $fin, $dateJour);
+        ReservationModele::inserer($pdo, $client, $menu, (int) $couverts, $debut, $fin, $dateJour, $montant);
+        $message = 'Réservation enregistrée. Montant : ' . number_format($montant, 0, '', ' ') . ' Ar.';
         $type = 'succes';
     } else {
         $message = $erreur;
@@ -58,6 +63,23 @@ Flight::route('POST /reserver', function () {
     ]);
 });
 
+Flight::route('POST /annuler/@id', function ($id) {
+    $pdo = Database::connexion();
+    $donnees = Flight::request()->data->getData();
+    $dateJour = trim($donnees['date_jour'] ?? '');
+
+    $message = 'Annulation à faire pour la réservation n° ' . (int) $id;
+    $type = 'succes';
+
+    Flight::render('accueil', [
+        'reservations' => $pdo->query('SELECT * FROM reservations ORDER BY date_debut, id')->fetchAll(),
+        'menus' => $pdo->query('SELECT code, libelle, prix FROM menus ORDER BY prix')->fetchAll(),
+        'message' => $message,
+        'type' => $type,
+        'saisie' => [],
+        'dateJour' => $dateJour,
+    ]);
+});
 // Vos routes sont à ajouter ici, avant Flight::start() (voir ENONCE.md).
 
 Flight::start();

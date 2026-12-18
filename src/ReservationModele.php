@@ -119,12 +119,29 @@ class ReservationModele
         return null;
     }
 
-    public static function inserer(PDO $pdo, string $client, string $menu, int $couverts, string $debut, string $fin, string $dateJour): void
+        public static function inserer(PDO $pdo, string $client, string $menu, int $couverts, string $debut, string $fin, string $dateJour, int $montant): void
     {
         $stmt = $pdo->prepare(
             "INSERT INTO reservations (client, menu, couverts, date_debut, date_fin, montant, statut, date_reservation)
-         VALUES (?, ?, ?, ?, ?, 0, 'confirmee', ?)"
+         VALUES (?, ?, ?, ?, ?, ?, 'confirmee', ?)"
         );
-        $stmt->execute([$client, $menu, $couverts, $debut, $fin, $dateJour]);
+        $stmt->execute([$client, $menu, $couverts, $debut, $fin, $montant, $dateJour]);
+    }
+
+    public static function calculerMontant(int $prixCouvert, int $couverts, string $dateDebut, string $dateFin, string $dateJour): int
+    {
+        $jours = (int) (new DateTime($dateDebut))->diff(new DateTime($dateFin))->format('%a') + 1;
+        $repas = $couverts * $jours;
+        $ecart = (int) (new DateTime($dateJour))->diff(new DateTime($dateDebut))->format('%r%a');
+
+        $montant = $repas * $prixCouvert;            
+        if ($ecart >= 2 && $ecart <= 4) {
+            $montant += intdiv($montant, 10);        
+        }
+        if ($repas >= 100) {
+            $montant -= intdiv($montant, 10);        
+        }
+
+        return intdiv($montant + 99, 100) * 100;    
     }
 }
