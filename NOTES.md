@@ -4,8 +4,8 @@
 
 | | Nom et prénom | Numéro d'étudiant | Identifiant GitHub ou GitLab |
 |---|---|---|---|
-| Étudiant A | | ETU | |
-| Étudiant B | | ETU | |
+| Étudiant A | Randriamiandrasoa Carene Mielatiana| ETU004769 |miela-randriamiandrasoa |
+| Étudiant B |Rabemanambola Olivier Maholitiana | ETU004845 |olivier-rabemanambola |
 
 Adresse du dépôt public : 
 
